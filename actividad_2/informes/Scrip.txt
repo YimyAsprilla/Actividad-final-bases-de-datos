@@ -1,0 +1,268 @@
+-- Crear base de datos staging
+DROP DATABASE IF EXISTS jardineria_staging;
+CREATE DATABASE jardineria_staging;
+USE jardineria_staging;
+
+-- Tabla Oficina
+CREATE TABLE stg_oficina (
+  ID_oficina INT,
+  Descripcion VARCHAR(10),
+  ciudad VARCHAR(30),
+  pais VARCHAR(50),
+  region VARCHAR(50),
+  codigo_postal VARCHAR(10),
+  telefono VARCHAR(20),
+  linea_direccion1 VARCHAR(50),
+  linea_direccion2 VARCHAR(50),
+  -- Auditoría
+  fecha_carga TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  sistema_origen VARCHAR(50) DEFAULT 'jardineria',
+  usuario_carga VARCHAR(100) DEFAULT NULL,
+  id_batch INT DEFAULT 1
+);
+
+-- Tabla Empleado
+CREATE TABLE stg_empleado (
+  ID_empleado INT,
+  nombre VARCHAR(50),
+  apellido1 VARCHAR(50),
+  apellido2 VARCHAR(50),
+  extension VARCHAR(10),
+  email VARCHAR(100),
+  ID_oficina INT,
+  ID_jefe INT,
+  puesto VARCHAR(50),
+  -- Auditoría
+  fecha_carga TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  sistema_origen VARCHAR(50) DEFAULT 'jardineria',
+  usuario_carga VARCHAR(100) DEFAULT NULL,
+  id_batch INT DEFAULT 1
+);
+
+-- Tabla Categoría de Producto
+CREATE TABLE stg_categoria_producto (
+  Id_Categoria INT,
+  Desc_Categoria VARCHAR(50),
+  descripcion_texto TEXT,
+  descripcion_html TEXT,
+  imagen VARCHAR(256),
+  -- Auditoría
+  fecha_carga TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  sistema_origen VARCHAR(50) DEFAULT 'jardineria',
+  usuario_carga VARCHAR(100) DEFAULT NULL,
+  id_batch INT DEFAULT 1
+);
+
+-- Tabla Cliente
+CREATE TABLE stg_cliente (
+  ID_cliente INT,
+  nombre_cliente VARCHAR(50),
+  nombre_contacto VARCHAR(30),
+  apellido_contacto VARCHAR(30),
+  telefono VARCHAR(15),
+  fax VARCHAR(15),
+  linea_direccion1 VARCHAR(50),
+  linea_direccion2 VARCHAR(50),
+  ciudad VARCHAR(50),
+  region VARCHAR(50),
+  pais VARCHAR(50),
+  codigo_postal VARCHAR(10),
+  ID_empleado_rep_ventas INT,
+  limite_credito NUMERIC(15,2),
+  -- Auditoría
+  fecha_carga TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  sistema_origen VARCHAR(50) DEFAULT 'jardineria',
+  usuario_carga VARCHAR(100) DEFAULT NULL,
+  id_batch INT DEFAULT 1
+);
+
+-- Tabla Pedido
+CREATE TABLE stg_pedido (
+  ID_pedido INT,
+  fecha_pedido DATE,
+  fecha_esperada DATE,
+  fecha_entrega DATE,
+  estado VARCHAR(15),
+  comentarios TEXT,
+  ID_cliente INT,
+  -- Auditoría
+  fecha_carga TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  sistema_origen VARCHAR(50) DEFAULT 'jardineria',
+  usuario_carga VARCHAR(100) DEFAULT NULL,
+  id_batch INT DEFAULT 1
+);
+
+-- Tabla Producto
+CREATE TABLE stg_producto (
+  ID_producto INT,
+  CodigoProducto VARCHAR(15),
+  nombre VARCHAR(70),
+  Categoria INT,
+  dimensiones VARCHAR(25),
+  proveedor VARCHAR(50),
+  descripcion TEXT,
+  cantidad_en_stock SMALLINT,
+  precio_venta NUMERIC(15,2),
+  precio_proveedor NUMERIC(15,2),
+  -- Auditoría
+  fecha_carga TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  sistema_origen VARCHAR(50) DEFAULT 'jardineria',
+  usuario_carga VARCHAR(100) DEFAULT NULL,
+  id_batch INT DEFAULT 1
+);
+
+-- Tabla Detalle Pedido
+CREATE TABLE stg_detalle_pedido (
+  ID_detalle_pedido INT,
+  ID_pedido INT,
+  ID_producto INT,
+  cantidad INT,
+  precio_unidad NUMERIC(15,2),
+  numero_linea SMALLINT,
+  -- Auditoría
+  fecha_carga TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  sistema_origen VARCHAR(50) DEFAULT 'jardineria',
+  usuario_carga VARCHAR(100) DEFAULT NULL,
+  id_batch INT DEFAULT 1
+);
+
+-- Tabla Pago
+CREATE TABLE stg_pago (
+  ID_pago INT,
+  ID_cliente INT,
+  forma_pago VARCHAR(40),
+  id_transaccion VARCHAR(50),
+  fecha_pago DATE,
+  total NUMERIC(15,2),
+  -- Auditoría
+  fecha_carga TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  sistema_origen VARCHAR(50) DEFAULT 'jardineria',
+  usuario_carga VARCHAR(100) DEFAULT NULL,
+  id_batch INT DEFAULT 1
+);
+
+-- Cargar Oficina
+INSERT INTO stg_oficina (
+  ID_oficina, Descripcion, ciudad, pais, region, codigo_postal, telefono,
+  linea_direccion1, linea_direccion2,
+  fecha_carga, sistema_origen, usuario_carga, id_batch
+)
+SELECT
+  ID_oficina, Descripcion, ciudad, pais, region, codigo_postal, telefono,
+  linea_direccion1, linea_direccion2,
+  NOW(), 'jardineria', CURRENT_USER(), 1
+FROM jardineria.oficina;
+
+-- Cargar Empleado
+INSERT INTO stg_empleado (
+  ID_empleado, nombre, apellido1, apellido2, extension, email,
+  ID_oficina, ID_jefe, puesto,
+  fecha_carga, sistema_origen, usuario_carga, id_batch
+)
+SELECT
+  ID_empleado, nombre, apellido1, apellido2, extension, email,
+  ID_oficina, ID_jefe, puesto,
+  NOW(), 'jardineria', CURRENT_USER(), 1
+FROM jardineria.empleado;
+
+-- Cargar Categoría de Producto
+INSERT INTO stg_categoria_producto (
+  Id_Categoria, Desc_Categoria, descripcion_texto, descripcion_html, imagen,
+  fecha_carga, sistema_origen, usuario_carga, id_batch
+)
+SELECT
+  Id_Categoria, Desc_Categoria, descripcion_texto, descripcion_html, imagen,
+  NOW(), 'jardineria', CURRENT_USER(), 1
+FROM jardineria.categoria_producto;
+
+-- Cargar Cliente
+INSERT INTO stg_cliente (
+  ID_cliente, nombre_cliente, nombre_contacto, apellido_contacto, telefono, fax,
+  linea_direccion1, linea_direccion2, ciudad, region, pais, codigo_postal,
+  ID_empleado_rep_ventas, limite_credito,
+  fecha_carga, sistema_origen, usuario_carga, id_batch
+)
+SELECT
+  ID_cliente, nombre_cliente, nombre_contacto, apellido_contacto, telefono, fax,
+  linea_direccion1, linea_direccion2, ciudad, region, pais, codigo_postal,
+  ID_empleado_rep_ventas, limite_credito,
+  NOW(), 'jardineria', CURRENT_USER(), 1
+FROM jardineria.cliente;
+
+-- Cargar Pedido
+INSERT INTO stg_pedido (
+  ID_pedido, fecha_pedido, fecha_esperada, fecha_entrega,
+  estado, comentarios, ID_cliente,
+  fecha_carga, sistema_origen, usuario_carga, id_batch
+)
+SELECT
+  ID_pedido, fecha_pedido, fecha_esperada, fecha_entrega,
+  estado, comentarios, ID_cliente,
+  NOW(), 'jardineria', CURRENT_USER(), 1
+FROM jardineria.pedido;
+
+-- Cargar Producto
+INSERT INTO stg_producto (
+  ID_producto, CodigoProducto, nombre, Categoria, dimensiones,
+  proveedor, descripcion, cantidad_en_stock, precio_venta, precio_proveedor,
+  fecha_carga, sistema_origen, usuario_carga, id_batch
+)
+SELECT
+  ID_producto, CodigoProducto, nombre, Categoria, dimensiones,
+  proveedor, descripcion, cantidad_en_stock, precio_venta, precio_proveedor,
+  NOW(), 'jardineria', CURRENT_USER(), 1
+FROM jardineria.producto;
+
+-- Cargar Detalle Pedido
+INSERT INTO stg_detalle_pedido (
+  ID_detalle_pedido, ID_pedido, ID_producto, cantidad, precio_unidad, numero_linea,
+  fecha_carga, sistema_origen, usuario_carga, id_batch
+)
+SELECT
+  ID_detalle_pedido, ID_pedido, ID_producto, cantidad, precio_unidad, numero_linea,
+  NOW(), 'jardineria', CURRENT_USER(), 1
+FROM jardineria.detalle_pedido;
+
+-- Cargar Pago
+INSERT INTO stg_pago (
+  ID_pago, ID_cliente, forma_pago, id_transaccion, fecha_pago, total,
+  fecha_carga, sistema_origen, usuario_carga, id_batch
+)
+SELECT
+  ID_pago, ID_cliente, forma_pago, id_transaccion, fecha_pago, total,
+  NOW(), 'jardineria', CURRENT_USER(), 1
+FROM jardineria.pago;
+
+-- Comparación de registros entre origen y staging
+SELECT 'oficina' AS tabla,
+       (SELECT COUNT(*) FROM jardineria.oficina) AS origen,
+       (SELECT COUNT(*) FROM jardineria_staging.stg_oficina) AS staging;
+
+SELECT 'empleado' AS tabla,
+       (SELECT COUNT(*) FROM jardineria.empleado) AS origen,
+       (SELECT COUNT(*) FROM jardineria_staging.stg_empleado) AS staging;
+
+SELECT 'categoria_producto' AS tabla,
+       (SELECT COUNT(*) FROM jardineria.categoria_producto) AS origen,
+       (SELECT COUNT(*) FROM jardineria_staging.stg_categoria_producto) AS staging;
+
+SELECT 'cliente' AS tabla,
+       (SELECT COUNT(*) FROM jardineria.cliente) AS origen,
+       (SELECT COUNT(*) FROM jardineria_staging.stg_cliente) AS staging;
+
+SELECT 'pedido' AS tabla,
+       (SELECT COUNT(*) FROM jardineria.pedido) AS origen,
+       (SELECT COUNT(*) FROM jardineria_staging.stg_pedido) AS staging;
+
+SELECT 'producto' AS tabla,
+       (SELECT COUNT(*) FROM jardineria.producto) AS origen,
+       (SELECT COUNT(*) FROM jardineria_staging.stg_producto) AS staging;
+
+SELECT 'detalle_pedido' AS tabla,
+       (SELECT COUNT(*) FROM jardineria.detalle_pedido) AS origen,
+       (SELECT COUNT(*) FROM jardineria_staging.stg_detalle_pedido) AS staging;
+
+SELECT 'pago' AS tabla,
+       (SELECT COUNT(*) FROM jardineria.pago) AS origen,
+       (SELECT COUNT(*) FROM jardineria_staging.stg_pago) AS staging;
+
